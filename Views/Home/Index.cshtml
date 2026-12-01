@@ -1,0 +1,247 @@
+﻿@model IEnumerable<BusBooking.Models.BusTrip>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Book a Bus Ticket";
+    var from = ViewBag.From as string;
+    var to = ViewBag.To as string;
+    var cities = ViewBag.Cities as List<string> ?? new List<string>();
+    var trips = Model.ToList();
+    var hasFilters = !string.IsNullOrWhiteSpace(from) || !string.IsNullOrWhiteSpace(to);
+    string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+}
+
+@if (TempData["Error"] is string error)
+{
+    <div class="container mt-4">
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+}
+
+<section class="hero">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="hero-eyebrow"><i class="bi bi-bus-front"></i> Intercity travel across Somalia</span>
+                <h1 class="display-4 fw-bold text-white mt-3 mb-3">Book your seat.<br />Ride with confidence.</h1>
+                <p class="lead text-white-50 mb-4">
+                    Daily buses connecting Galkayo, Bosaso, Garowe and Mogadishu.
+                    Reserve in under a minute and pay when you board.
+                </p>
+                <div class="d-flex flex-wrap gap-4 text-white-50 small">
+                    <span><i class="bi bi-shield-check text-accent me-2"></i>Secure seat reservation</span>
+                    <span><i class="bi bi-cash-coin text-accent me-2"></i>Pay on boarding</span>
+                    <span><i class="bi bi-phone text-accent me-2"></i>Instant receipt</span>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card search-card border-0 shadow-lg">
+                    <div class="card-body p-4 p-md-5">
+                        <h2 class="h5 fw-bold mb-1">Find your bus</h2>
+                        <p class="text-secondary small mb-4">Choose where you are travelling from and to.</p>
+
+                        <form method="get" asp-controller="Home" asp-action="Index">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-uppercase text-secondary" for="fromCity">From</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white"><i class="bi bi-geo-alt text-primary"></i></span>
+                                    <select class="form-select" id="fromCity" name="from">
+                                        <option value="">Any city</option>
+                                        @foreach (var city in cities)
+                                        {
+                                            <option value="@city" selected="@(city == from ? "selected" : null)">@city</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label small fw-semibold text-uppercase text-secondary" for="toCity">To</label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white"><i class="bi bi-geo-fill text-primary"></i></span>
+                                    <select class="form-select" id="toCity" name="to">
+                                        <option value="">Any city</option>
+                                        @foreach (var city in cities)
+                                        {
+                                            <option value="@city" selected="@(city == to ? "selected" : null)">@city</option>
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                                    <i class="bi bi-search me-2"></i>Search trips
+                                </button>
+                                @if (hasFilters)
+                                {
+                                    <a class="btn btn-light btn-lg" asp-action="Index" title="Clear filters">
+                                        <i class="bi bi-x-lg"></i>
+                                    </a>
+                                }
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <h2 class="h3 fw-bold mb-1">@(hasFilters ? "Search results" : "Upcoming departures")</h2>
+            <p class="text-secondary mb-0">
+                @trips.Count @(trips.Count == 1 ? "trip" : "trips") found
+                @if (hasFilters)
+                {
+                    <span>· @(string.IsNullOrWhiteSpace(from) ? "Any city" : from) → @(string.IsNullOrWhiteSpace(to) ? "Any city" : to)</span>
+                }
+            </p>
+        </div>
+        @if (hasFilters)
+        {
+            <a class="btn btn-outline-secondary btn-sm" asp-action="Index">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Clear filters
+            </a>
+        }
+    </div>
+
+    @if (trips.Count == 0)
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="empty-icon mb-3"><i class="bi bi-signpost-split"></i></div>
+                <h3 class="h5 fw-bold">No trips match your search</h3>
+                <p class="text-secondary mb-4">Try another route or clear the filters to see every departure.</p>
+                <a class="btn btn-primary" asp-action="Index"><i class="bi bi-grid me-1"></i>Show all trips</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var trip in trips)
+            {
+                var soldOut = trip.AvailableSeats <= 0;
+                var seatsClass = soldOut ? "seats-none" : trip.AvailableSeats <= 5 ? "seats-low" : "seats-ok";
+
+                <div class="col-md-6 col-xl-4">
+                    <article class="card trip-card h-100 border-0 shadow-sm">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <span class="route-chip"><i class="bi bi-bus-front me-1"></i>Direct</span>
+                                <span class="seats-badge @seatsClass">
+                                    <i class="bi bi-person-fill"></i>
+                                    @(soldOut ? "Sold out" : $"{trip.AvailableSeats} seats left")
+                                </span>
+                            </div>
+
+                            <h3 class="h4 fw-bold mb-2">
+                                @trip.FromCity
+                                <i class="bi bi-arrow-right text-primary mx-1"></i>
+                                @trip.ToCity
+                            </h3>
+
+                            <div class="text-secondary small mb-4">
+                                <div class="mb-1">
+                                    <i class="bi bi-calendar3 me-2"></i>@trip.DepartureTime.ToString("ddd, dd MMM yyyy", CultureInfo.InvariantCulture)
+                                </div>
+                                <div>
+                                    <i class="bi bi-clock me-2"></i>@trip.DepartureTime.ToString("HH:mm", CultureInfo.InvariantCulture)
+                                    <span class="text-muted">· East Africa Time</span>
+                                </div>
+                            </div>
+
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-secondary small d-block">Price per seat</span>
+                                    <span class="price">$@Money(trip.Price)</span>
+                                </div>
+                                @if (soldOut)
+                                {
+                                    <button class="btn btn-secondary" disabled>Sold out</button>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-primary px-4" data-bs-toggle="modal" data-bs-target="#bookModal@(trip.Id)">
+                                        <i class="bi bi-ticket-perforated me-1"></i>Book seat
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+@foreach (var trip in trips.Where(t => t.AvailableSeats > 0))
+{
+    <div class="modal fade" id="bookModal@(trip.Id)" tabindex="-1" aria-labelledby="bookModalLabel@(trip.Id)" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <form asp-controller="Home" asp-action="Book" method="post">
+                    <input type="hidden" name="id" value="@trip.Id" />
+                    <div class="modal-header bg-light border-0">
+                        <h2 class="modal-title h5 fw-bold" id="bookModalLabel@(trip.Id)">
+                            <i class="bi bi-ticket-perforated text-primary me-2"></i>Book your seat
+                        </h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body p-4">
+                        <div class="booking-trip-summary mb-4">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="small text-uppercase text-secondary fw-semibold">Route</div>
+                                    <div class="fw-bold">@trip.FromCity <i class="bi bi-arrow-right text-primary"></i> @trip.ToCity</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="small text-uppercase text-secondary fw-semibold">Total</div>
+                                    <div class="fw-bold text-primary">$@Money(trip.Price)</div>
+                                </div>
+                            </div>
+                            <div class="small text-secondary mt-2">
+                                <i class="bi bi-calendar3 me-1"></i>@trip.DepartureTime.ToString("ddd, dd MMM yyyy 'at' HH:mm", CultureInfo.InvariantCulture) EAT
+                                <span class="mx-1">·</span>
+                                @trip.AvailableSeats @(trip.AvailableSeats == 1 ? "seat" : "seats") left
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="passengerName@(trip.Id)">Passenger full name</label>
+                            <input class="form-control form-control-lg" id="passengerName@(trip.Id)" name="passengerName"
+                                   type="text" maxlength="100" required autocomplete="name" placeholder="e.g. Amina Yusuf" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="phoneNumber@(trip.Id)">Phone number</label>
+                            <input class="form-control form-control-lg" id="phoneNumber@(trip.Id)" name="phoneNumber"
+                                   type="tel" maxlength="20" required autocomplete="tel" placeholder="e.g. +252 61 234 5678"
+                                   pattern="[0-9+\s()\-]{6,20}" />
+                            <div class="form-text">We use this number to confirm your reservation.</div>
+                        </div>
+
+                        <div class="alert alert-light border small mb-0">
+                            <i class="bi bi-info-circle text-primary me-1"></i>
+                            Payment is made in cash when boarding. One seat is reserved per booking.
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2-circle me-1"></i>Confirm booking · $@Money(trip.Price)
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}

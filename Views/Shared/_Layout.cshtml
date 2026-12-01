@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Book intercity bus tickets across Somalia — Galkayo, Bosaso, Garowe and Mogadishu." />
+    <title>@ViewData["Title"] · SomaliBus</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar sticky-top">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><i class="bi bi-bus-front-fill"></i></span>
+                    <span>Somali<span class="text-accent">Bus</span></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-ticket-perforated me-1"></i> Book a ticket
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Bookings">
+                                <i class="bi bi-clipboard-data me-1"></i> Admin
+                            </a>
+                        </li>
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-accent btn-sm px-3" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-search me-1"></i> Find a bus
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-grow-1">
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer mt-auto">
+        <div class="container py-4">
+            <div class="row g-3 align-items-center">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center gap-2 text-white">
+                        <span class="brand-mark brand-mark-sm"><i class="bi bi-bus-front-fill"></i></span>
+                        <span class="fw-semibold">SomaliBus</span>
+                        <span class="text-white-50 small">Intercity travel across Somalia</span>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <span class="text-white-50 small">
+                        &copy; @DateTime.Now.Year SomaliBus
+                        <span class="mx-1">·</span>
+                        <a class="footer-link" asp-controller="Home" asp-action="Bookings">Admin bookings</a>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

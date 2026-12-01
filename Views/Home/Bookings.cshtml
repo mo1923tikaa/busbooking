@@ -1,0 +1,176 @@
+@model IEnumerable<BusBooking.Models.Booking>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Admin · Bookings";
+    var bookings = Model.ToList();
+    var revenue = bookings.Where(b => b.BusTrip is not null).Sum(b => b.BusTrip!.Price);
+    var activeRoutes = bookings.Where(b => b.BusTrip is not null).Select(b => b.BusTripId).Distinct().Count();
+    string Money(decimal value) => value.ToString("0.00", CultureInfo.InvariantCulture);
+}
+
+<section class="admin-header">
+    <div class="container py-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+            <div>
+                <span class="hero-eyebrow"><i class="bi bi-shield-lock"></i> Admin dashboard</span>
+                <h1 class="display-6 fw-bold text-white mt-3 mb-2">Bookings</h1>
+                <p class="text-white-50 mb-0">View, audit and cancel passenger reservations.</p>
+            </div>
+            <a class="btn btn-accent" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-plus-lg me-1"></i>New booking
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@success
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@error
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row g-3 g-lg-4 mb-4">
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon bg-primary-subtle text-primary"><i class="bi bi-ticket-perforated"></i></div>
+                    <div class="stat-value">@bookings.Count</div>
+                    <div class="stat-label">Total bookings</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon bg-success-subtle text-success"><i class="bi bi-person-check"></i></div>
+                    <div class="stat-value">@bookings.Count</div>
+                    <div class="stat-label">Seats reserved</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon bg-warning-subtle text-warning"><i class="bi bi-cash-stack"></i></div>
+                    <div class="stat-value">$@Money(revenue)</div>
+                    <div class="stat-label">Expected revenue</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+            <div class="card stat-card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="stat-icon bg-info-subtle text-info"><i class="bi bi-signpost-2"></i></div>
+                    <div class="stat-value">@activeRoutes</div>
+                    <div class="stat-label">Routes with bookings</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-check text-primary me-2"></i>All reservations</h2>
+            <span class="text-secondary small">@bookings.Count @(bookings.Count == 1 ? "record" : "records")</span>
+        </div>
+
+        @if (bookings.Count == 0)
+        {
+            <div class="card-body text-center py-5">
+                <div class="empty-icon mb-3"><i class="bi bi-inbox"></i></div>
+                <h3 class="h5 fw-bold">No bookings yet</h3>
+                <p class="text-secondary mb-4">Reservations will appear here as soon as passengers book a seat.</p>
+                <a class="btn btn-primary" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-ticket-perforated me-1"></i>Book the first seat
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ps-4">Reference</th>
+                            <th scope="col">Passenger</th>
+                            <th scope="col">Trip</th>
+                            <th scope="col">Departure</th>
+                            <th scope="col">Booked on</th>
+                            <th scope="col" class="text-end">Fare</th>
+                            <th scope="col" class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var booking in bookings)
+                        {
+                            var trip = booking.BusTrip;
+                            <tr>
+                                <td class="ps-4">
+                                    <a class="fw-semibold text-decoration-none" asp-controller="Home" asp-action="Receipt" asp-route-id="@booking.Id">
+                                        BK-@booking.Id.ToString("D6")
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@booking.PassengerName</div>
+                                    <div class="small text-secondary"><i class="bi bi-telephone me-1"></i>@booking.PhoneNumber</div>
+                                </td>
+                                <td>
+                                    @if (trip is not null)
+                                    {
+                                        <div class="fw-semibold">@trip.FromCity <i class="bi bi-arrow-right text-primary"></i> @trip.ToCity</div>
+                                        <div class="small text-secondary">TRIP-@trip.Id.ToString("D3") · @trip.AvailableSeats seats left</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-secondary">Trip removed</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (trip is not null)
+                                    {
+                                        <div>@trip.DepartureTime.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</div>
+                                        <div class="small text-secondary">@trip.DepartureTime.ToString("HH:mm", CultureInfo.InvariantCulture) EAT</div>
+                                    }
+                                </td>
+                                <td>
+                                    <div>@booking.BookingDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture)</div>
+                                    <div class="small text-secondary">@booking.BookingDate.ToString("HH:mm", CultureInfo.InvariantCulture)</div>
+                                </td>
+                                <td class="text-end fw-semibold">
+                                    @if (trip is not null)
+                                    {
+                                        <span>$@Money(trip.Price)</span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <form asp-controller="Home" asp-action="DeleteBooking" method="post"
+                                          onsubmit="return confirm('Delete booking BK-@booking.Id.ToString("D6")? This will release the seat.');">
+                                        <input type="hidden" name="id" value="@booking.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash3 me-1"></i>Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <p class="text-secondary small mt-3 mb-0">
+        <i class="bi bi-info-circle me-1"></i>
+        This demo admin page has no authentication. Add sign-in before exposing it in production.
+    </p>
+</section>

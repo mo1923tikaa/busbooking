@@ -1,0 +1,440 @@
+:root {
+    --brand: #0b5cab;
+    --brand-dark: #084a8b;
+    --brand-deep: #071e36;
+    --accent: #f6b73c;
+    --accent-dark: #d99a18;
+    --ink: #102a43;
+    --muted: #5b7083;
+    --surface: #f4f7fb;
+    --line: #e2e9f1;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+.text-accent {
+    color: var(--accent) !important;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+    border-radius: .65rem;
+    font-weight: 600;
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--brand);
+    --bs-btn-border-color: var(--brand);
+    --bs-btn-hover-bg: var(--brand-dark);
+    --bs-btn-hover-border-color: var(--brand-dark);
+    --bs-btn-active-bg: var(--brand-dark);
+    --bs-btn-active-border-color: var(--brand-dark);
+    --bs-btn-disabled-bg: #8aa9c7;
+    --bs-btn-disabled-border-color: #8aa9c7;
+}
+
+.btn-accent {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #2b2005;
+}
+
+.btn-accent:hover,
+.btn-accent:focus {
+    background-color: var(--accent-dark);
+    border-color: var(--accent-dark);
+    color: #2b2005;
+}
+
+.btn:focus,
+.btn:active:focus,
+.form-control:focus,
+.form-select:focus {
+    box-shadow: 0 0 0 .2rem rgba(11, 92, 171, .18);
+}
+
+/* ---------- Navbar ---------- */
+.app-navbar {
+    background: linear-gradient(90deg, var(--brand-deep) 0%, #0a3a66 60%, var(--brand) 100%);
+    padding-top: .8rem;
+    padding-bottom: .8rem;
+}
+
+.app-navbar .navbar-brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.app-navbar .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: .7rem;
+    background-color: var(--accent);
+    color: #2b2005;
+    font-size: 1.1rem;
+}
+
+.app-navbar .nav-link {
+    color: rgba(255, 255, 255, .82);
+    font-weight: 500;
+    padding: .55rem .85rem;
+    border-radius: .55rem;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link:focus {
+    color: #fff;
+    background-color: rgba(255, 255, 255, .09);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 88% 12%, rgba(246, 183, 60, .18) 0, transparent 30%),
+        radial-gradient(circle at 8% 88%, rgba(65, 137, 221, .25) 0, transparent 38%),
+        linear-gradient(135deg, #061a30 0%, #0a3b68 58%, var(--brand) 100%);
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+}
+
+.hero > .container {
+    position: relative;
+    z-index: 1;
+}
+
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .45rem .9rem;
+    border-radius: 999px;
+    background-color: rgba(246, 183, 60, .14);
+    border: 1px solid rgba(246, 183, 60, .35);
+    color: #ffd97a;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.search-card {
+    border-radius: 1.25rem;
+    border-top: 5px solid var(--accent) !important;
+}
+
+.search-card .form-control,
+.search-card .form-select {
+    border-left: 0;
+}
+
+.search-card .input-group-text {
+    border-right: 0;
+    color: var(--brand);
+}
+
+/* ---------- Trip cards ---------- */
+.trip-card {
+    border-radius: 1.1rem;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.trip-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .85rem 1.8rem rgba(16, 42, 67, .12) !important;
+}
+
+.route-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: .3rem .65rem;
+    border-radius: 999px;
+    background-color: #eef4fb;
+    color: var(--brand);
+    font-size: .75rem;
+    font-weight: 600;
+}
+
+.seats-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .32rem .65rem;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.seats-ok {
+    background-color: #e7f7ee;
+    color: #0f7a45;
+}
+
+.seats-low {
+    background-color: #fff4de;
+    color: #a86400;
+}
+
+.seats-none {
+    background-color: #fdecec;
+    color: #b42318;
+}
+
+.price {
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--brand);
+}
+
+.booking-trip-summary {
+    background-color: #f4f8fc;
+    border: 1px solid var(--line);
+    border-radius: .9rem;
+    padding: 1rem;
+}
+
+.modal-content {
+    border-radius: 1.15rem;
+}
+
+.empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 4.5rem;
+    height: 4.5rem;
+    border-radius: 50%;
+    background-color: #eaf2fb;
+    color: var(--brand);
+    font-size: 1.8rem;
+}
+
+/* ---------- Receipt / ticket ---------- */
+.ticket {
+    background-color: #fff;
+    border-radius: 1.25rem;
+    overflow: hidden;
+}
+
+.ticket-head {
+    padding: 2rem 2rem 1.75rem;
+    color: #fff;
+    background:
+        radial-gradient(circle at 90% 0, rgba(246, 183, 60, .22) 0, transparent 35%),
+        linear-gradient(120deg, var(--brand-deep), var(--brand) 85%);
+}
+
+.ticket-head .brand-mark,
+.brand-mark-sm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: .6rem;
+    background-color: var(--accent);
+    color: #2b2005;
+    font-size: 1rem;
+}
+
+.ticket-body {
+    padding: 2rem;
+}
+
+.route-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    background-color: #f4f8fc;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1.1rem 1.35rem;
+}
+
+.route-line .label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.route-line .city {
+    font-size: 1.45rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.route-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--brand);
+    color: #fff;
+    flex: 0 0 auto;
+}
+
+.ticket .label {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: .2rem;
+}
+
+.ticket .value {
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.ticket-divider {
+    border: 0;
+    border-top: 2px dashed #ced9e5;
+    margin: 1.75rem 0;
+}
+
+.receipt-total {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--brand);
+    white-space: nowrap;
+}
+
+.ticket-foot {
+    padding: 1rem 2rem;
+    background-color: #f8fafc;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+/* ---------- Admin ---------- */
+.admin-header {
+    background:
+        radial-gradient(circle at 92% 10%, rgba(246, 183, 60, .16) 0, transparent 34%),
+        linear-gradient(120deg, var(--brand-deep), #0a3b68 70%, var(--brand));
+}
+
+.stat-card {
+    border-radius: 1rem;
+}
+
+.stat-card .card-body {
+    padding: 1.35rem;
+}
+
+.stat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .8rem;
+    font-size: 1.2rem;
+    margin-bottom: .9rem;
+}
+
+.stat-value {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-top: .2rem;
+}
+
+.admin-table thead th {
+    background-color: #f7fafd;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--line);
+    padding-top: .9rem;
+    padding-bottom: .9rem;
+}
+
+.admin-table tbody td {
+    padding-top: .9rem;
+    padding-bottom: .9rem;
+}
+
+.admin-table tbody tr:hover {
+    background-color: #f8fbfe;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+    background-color: var(--brand-deep);
+    color: #fff;
+}
+
+.footer-link {
+    color: #ffd97a;
+    text-decoration: none;
+}
+
+.footer-link:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 575.98px) {
+    .hero .display-4 {
+        font-size: 2.4rem;
+    }
+
+    .ticket-head,
+    .ticket-body {
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+    }
+
+    .route-line {
+        padding: 1rem;
+    }
+
+    .route-line .city {
+        font-size: 1.15rem;
+    }
+
+    .receipt-total {
+        font-size: 1.5rem;
+    }
+}
